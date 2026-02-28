@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Notes App 🧠</title>
+
+<style>
+:root{
+  --bg:#0f172a;
+  --panel:#111827;
+  --accent:#38bdf8;
+  --text:#e5e7eb;
+  --card:#1f2937;
+}
+
+body{
+  margin:0;
+  font-family:Segoe UI, sans-serif;
+  background:linear-gradient(135deg,#020617,#000);
+  color:var(--text);
+  display:flex;
+  height:100vh;
+}
+
+/* Sidebar */
+.sidebar{
+  width:260px;
+  background:var(--panel);
+  padding:20px;
+  border-right:1px solid #1f2937;
+}
+
+.sidebar h2{
+  margin-top:0;
+  text-shadow:0 0 10px var(--accent);
+}
+
+button{
+  width:100%;
+  padding:10px;
+  margin:10px 0;
+  border:none;
+  border-radius:10px;
+  background:linear-gradient(135deg,#38bdf8,#a78bfa);
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+}
+
+input{
+  width:100%;
+  padding:8px;
+  border-radius:8px;
+  border:none;
+  margin-top:10px;
+  background:#020617;
+  color:white;
+}
+
+/* Notes List */
+.notes-list{
+  margin-top:15px;
+  max-height:70vh;
+  overflow-y:auto;
+}
+
+.note-item{
+  padding:10px;
+  margin-bottom:8px;
+  background:var(--card);
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.note-item:hover{
+  background:#334155;
+}
+
+/* Editor */
+.editor{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  padding:20px;
+}
+
+textarea{
+  flex:1;
+  resize:none;
+  border:none;
+  outline:none;
+  border-radius:12px;
+  padding:20px;
+  font-size:1rem;
+  background:var(--card);
+  color:var(--text);
+  box-shadow:0 0 20px rgba(0,0,0,0.5);
+}
+
+.header{
+  font-size:1.4rem;
+  margin-bottom:10px;
+  text-shadow:0 0 10px var(--accent);
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>🧠 AI Notes</h2>
+  <button onclick="createNote()">➕ New Note</button>
+  <input type="text" id="search" placeholder="🔍 Search notes..." oninput="searchNotes()">
+  <div class="notes-list" id="notesList"></div>
+</div>
+
+<div class="editor">
+  <div class="header">📝 Note Editor</div>
+  <textarea id="editor" placeholder="Start writing your thoughts..."></textarea>
+  <button onclick="deleteNote()">🗑️ Delete Note</button>
+</div>
+
+<script>
+let notes = JSON.parse(localStorage.getItem("notes")) || [];
+let currentNoteIndex = null;
+
+const notesList = document.getElementById("notesList");
+const editor = document.getElementById("editor");
+
+function saveNotes(){
+  localStorage.setItem("notes", JSON.stringify(notes));
+}
+
+function renderNotes(filteredNotes = notes){
+  notesList.innerHTML = "";
+  filteredNotes.forEach((note, index)=>{
+    const div = document.createElement("div");
+    div.className = "note-item";
+    div.textContent = note.title || "Untitled Note";
+    div.onclick = () => openNote(index);
+    notesList.appendChild(div);
+  });
+}
+
+function createNote(){
+  const newNote = {title:"New Note", content:""};
+  notes.unshift(newNote);
+  currentNoteIndex = 0;
+  editor.value = "";
+  saveNotes();
+  renderNotes();
+}
+
+function openNote(index){
+  currentNoteIndex = index;
+  editor.value = notes[index].content;
+}
+
+editor.addEventListener("input", ()=>{
+  if(currentNoteIndex !== null){
+    notes[currentNoteIndex].content = editor.value;
+    notes[currentNoteIndex].title = editor.value.split("\n")[0] || "Untitled Note";
+    saveNotes();
+    renderNotes();
+  }
+});
+
+function deleteNote(){
+  if(currentNoteIndex !== null){
+    notes.splice(currentNoteIndex,1);
+    currentNoteIndex = null;
+    editor.value = "";
+    saveNotes();
+    renderNotes();
+  }
+}
+
+function searchNotes(){
+  const query = document.getElementById("search").value.toLowerCase();
+  const filtered = notes.filter(note =>
+    note.content.toLowerCase().includes(query)
+  );
+  renderNotes(filtered);
+}
+
+// Initial render
+renderNotes();
+</script>
+
+</body>
+</html>
